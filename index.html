@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دفتر وکالت — دموی اولیه</title>
+<meta name="description" content="دموی اولیه وب‌سایت دفتر وکالت — طراحی قالب سفارشی وردپرس">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1f3c;
+  --navy-2:#12305a;
+  --navy-3:#1a4a7a;
+  --gold:#d4af37;
+  --gold-light:#f0d675;
+  --gold-dark:#a8871f;
+  --bg:#f7f8fa;
+  --white:#ffffff;
+  --text:#1c2a38;
+  --muted:#5d6b7a;
+  --border:#e3e8ee;
+  --radius:16px;
+  --shadow:0 4px 24px rgba(10,31,60,.08);
+  --shadow-lg:0 20px 60px rgba(10,31,60,.18);
+  --shadow-gold:0 10px 40px rgba(212,175,55,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Vazirmatn',Tahoma,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.9;
+  font-size:16px;
+  overflow-x:hidden;
+  cursor:none;
+}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* ===== CUSTOM CURSOR ===== */
+.cursor-dot,.cursor-ring{
+  position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
+  border-radius:50%;transform:translate(-50%,-50%);
+  transition:width .25s,height .25s,background .25s,opacity .25s;
+}
+.cursor-dot{width:8px;height:8px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.cursor-ring{
+  width:36px;height:36px;border:1.5px solid rgba(212,175,55,.5);
+  transition:width .3s,height .3s,border-color .3s,transform .15s;
+}
+.cursor-ring.hover{width:64px;height:64px;border-color:var(--gold);background:rgba(212,175,55,.08)}
+@media(max-width:768px){.cursor-dot,.cursor-ring{display:none}body{cursor:auto}}
+
+/* ===== PRELOADER ===== */
+.preloader{
+  position:fixed;inset:0;background:var(--navy);z-index:10000;
+  display:grid;place-items:center;transition:opacity .6s,visibility .6s;
+}
+.preloader.hidden{opacity:0;visibility:hidden}
+.preloader-inner{text-align:center}
+.preloader-logo{
+  width:80px;height:80px;border-radius:20px;margin:0 auto 20px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-light));
+  display:grid;place-items:center;font-size:36px;color:var(--navy);
+  animation:preloaderPulse 1.5s ease-in-out infinite;
+  box-shadow:0 0 60px rgba(212,175,55,.5);
+}
+@keyframes preloaderPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(212,175,55,.4)}
+  50%{transform:scale(1.08);box-shadow:0 0 80px rgba(212,175,55,.7)}
+}
+.preloader-text{color:#fff;font-weight:700;font-size:16px;letter-spacing:2px;opacity:.8}
+.preloader-bar{
+  width:200px;height:2px;background:rgba(255,255,255,.15);
+  border-radius:2px;margin:20px auto 0;overflow:hidden;
+}
+.preloader-bar-fill{
+  height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-light));
+  animation:loadBar 1.4s ease-out forwards;
+}
+@keyframes loadBar{to{width:100%}}
+
+/* ===== SCROLL PROGRESS ===== */
+.scroll-progress{
+  position:fixed;top:0;right:0;height:3px;width:0;
+  background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold));
+  z-index:9998;box-shadow:0 0 12px var(--gold);
+  transition:width .1s;
+}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(227,232,238,.6);
+  transition:all .35s;
+}
+header.scrolled{
+  background:rgba(255,255,255,.96);
+  box-shadow:0 6px 30px rgba(10,31,60,.08);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--navy)}
+.logo-mark{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--navy),var(--navy-3));
+  display:grid;place-items:center;color:var(--gold);font-size:20px;
+  box-shadow:0 6px 18px rgba(10,31,60,.3);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.logo:hover .logo-mark{transform:rotate(-12deg) scale(1.08)}
+.nav-links{display:flex;gap:34px;list-style:none;font-size:15px;font-weight:500}
+.nav-links a{color:var(--muted);transition:.2s;position:relative;padding:6px 0}
+.nav-links a:hover{color:var(--navy)}
+.nav-links a::after{
+  content:'';position:absolute;bottom:0;right:0;width:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-light));transition:.3s;
+}
+.nav-links a:hover::after{width:100%}
+
+/* ===== BUTTONS (Magnetic) ===== */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 28px;border-radius:12px;font-weight:600;font-size:15px;
+  cursor:pointer;border:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,background .3s;
+  font-family:inherit;position:relative;overflow:hidden;
+}
+.btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35),transparent 70%);
+  transform:translateX(-100%);transition:transform .6s;
+}
+.btn:hover::before{transform:translateX(100%)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-2);box-shadow:0 12px 30px rgba(10,31,60,.35)}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),var(--gold-light));
+  color:var(--navy);font-weight:700;
+  box-shadow:0 8px 24px rgba(212,175,55,.3);
+}
+.btn-gold:hover{box-shadow:var(--shadow-gold)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--navy)}
+.btn-outline:hover{border-color:var(--navy);background:var(--navy);color:#fff}
+.menu-toggle{display:none;background:none;border:none;font-size:26px;color:var(--navy);cursor:pointer}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;padding:90px 0 100px;overflow:hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(212,175,55,.14), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(18,48,90,.10), transparent 50%),
+    linear-gradient(180deg,#fff 0%, var(--bg) 100%);
+}
+.hero-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.particle{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,var(--gold),transparent 70%);
+  opacity:.35;animation:floatParticle linear infinite;
+}
+@keyframes floatParticle{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  10%{opacity:.4}
+  90%{opacity:.4}
+  100%{transform:translateY(-100vh) translateX(30px);opacity:0}
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;position:relative;z-index:2}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(212,175,55,.14);color:#7a5f0f;
+  padding:8px 18px;border-radius:100px;font-size:13px;font-weight:600;margin-bottom:26px;
+  border:1px solid rgba(212,175,55,.25);
+  animation:badgeSlide .8s ease-out;
+}
+@keyframes badgeSlide{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite;box-shadow:0 0 8px var(--gold)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
+.hero h1{
+  font-size:clamp(30px,4.6vw,54px);line-height:1.32;font-weight:900;
+  color:var(--navy);margin-bottom:22px;
+  animation:heroSlide .9s cubic-bezier(.34,1.56,.64,1) .1s both;
+}
+@keyframes heroSlide{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.hero h1 .gradient-text{
+  background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light),var(--gold));
+  background-size:200% 200%;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:gradientShift 3s ease infinite;
+}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero h1 .typed{
+  display:inline-block;position:relative;color:var(--navy);
+}
+.hero h1 .typed::after{
+  content:'|';color:var(--gold);animation:blink 1s infinite;margin-right:2px;
+}
+@keyframes blink{50%{opacity:0}}
+.hero p{
+  font-size:17px;color:var(--muted);max-width:520px;margin-bottom:34px;
+  animation:heroSlide .9s cubic-bezier(.34,1.56,.64,1) .25s both;
+}
+.hero-actions{
+  display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px;
+  animation:heroSlide .9s cubic-bezier(.34,1.56,.64,1) .4s both;
+}
+.trust-row{
+  display:flex;gap:34px;flex-wrap:wrap;
+  animation:heroSlide .9s cubic-bezier(.34,1.56,.64,1) .55s both;
+}
+.trust-item{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);font-weight:500}
+.trust-item svg{color:var(--gold);flex-shrink:0}
+
+/* Hero Visual */
+.hero-visual{position:relative;perspective:1200px}
+.hero-card{
+  background:var(--white);border-radius:24px;padding:30px;
+  box-shadow:var(--shadow-lg);border:1px solid var(--border);
+  position:relative;z-index:2;transition:transform .4s;
+  transform-style:preserve-3d;
+}
+.hero-card-top{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.avatar{
+  width:60px;height:60px;border-radius:18px;
+  background:linear-gradient(135deg,var(--navy),var(--navy-3));
+  display:grid;place-items:center;color:var(--gold);font-size:24px;font-weight:800;
+  box-shadow:0 8px 20px rgba(10,31,60,.25);
+}
+.hero-card-top h4{font-size:17px;color:var(--navy);margin-bottom:2px}
+.hero-card-top small{color:var(--muted);font-size:13px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{
+  background:var(--bg);border-radius:14px;padding:18px;text-align:center;
+  border:1px solid var(--border);transition:.3s;
+}
+.stat:hover{border-color:var(--gold);background:#fff;transform:translateY(-3px);box-shadow:0 8px 24px rgba(212,175,55,.15)}
+.stat b{display:block;font-size:26px;color:var(--navy);font-weight:900;line-height:1.2}
+.stat small{color:var(--muted);font-size:12.5px}
+.floating-card{
+  position:absolute;background:var(--white);border-radius:16px;
+  padding:14px 20px;box-shadow:var(--shadow-lg);border:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;z-index:3;
+}
+.floating-card.one{top:-20px;left:-24px;color:var(--navy);animation:float1 5s ease-in-out infinite}
+.floating-card.two{bottom:-22px;right:-20px;color:var(--navy);animation:float2 5s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+@keyframes float2{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-12px) rotate(-2deg)}}
+.float-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:16px}
+.float-icon.gold{background:rgba(212,175,55,.16);color:#7a5f0f}
+.float-icon.green{background:rgba(34,197,94,.14);color:#15803d}
+
+/* ===== SECTIONS ===== */
+section{padding:90px 0;position:relative}
+.section-head{text-align:center;max-width:640px;margin:0 auto 60px}
+.section-tag{
+  color:var(--gold-dark);font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px;
+  display:inline-flex;align-items:center;gap:10px;
+}
+.section-tag::before,.section-tag::after{
+  content:'';width:30px;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold));
+}
+.section-tag::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.section-head h2{font-size:clamp(24px,3.4vw,38px);color:var(--navy);font-weight:900;line-height:1.4;margin-bottom:14px}
+.section-head p{color:var(--muted);font-size:16px}
+
+/* Scroll Reveal */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.34,1.56,.64,1),transform .8s cubic-bezier(.34,1.56,.64,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+
+/* ===== SERVICES (Tilt Cards) ===== */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.service-card{
+  background:var(--white);border-radius:var(--radius);padding:32px;
+  border:1px solid var(--border);transition:box-shadow .35s,border-color .35s;
+  position:relative;overflow:hidden;transform-style:preserve-3d;
+  will-change:transform;
+}
+.service-card::before{
+  content:'';position:absolute;top:0;right:0;width:100%;height:4px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold));
+  transform:scaleX(0);transform-origin:right;transition:.4s cubic-bezier(.34,1.56,.64,1);
+}
+.service-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(212,175,55,.12), transparent 60%);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.service-card:hover{box-shadow:var(--shadow-lg);border-color:rgba(212,175,55,.3)}
+.service-card:hover::before{transform:scaleX(1)}
+.service-card:hover::after{opacity:1}
+.service-icon{
+  width:60px;height:60px;border-radius:16px;margin-bottom:22px;
+  background:linear-gradient(135deg,rgba(10,31,60,.07),rgba(212,175,55,.14));
+  display:grid;place-items:center;color:var(--navy);font-size:26px;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.service-card:hover .service-icon{transform:scale(1.1) rotate(-8deg)}
+.service-card h3{font-size:18px;color:var(--navy);margin-bottom:10px;font-weight:700}
+.service-card p{color:var(--muted);font-size:14.5px;margin-bottom:18px}
+.service-link{color:var(--gold-dark);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:.25s}
+.service-link:hover{gap:12px;color:var(--gold)}
+
+/* ===== STATS BAND ===== */
+.stats-band{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 50%,var(--navy-3) 100%);
+  border-radius:28px;padding:56px 44px;color:#fff;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+  box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+}
+.stats-band::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 30%, rgba(212,175,55,.2), transparent 50%),
+             radial-gradient(circle at 80% 70%, rgba(212,175,55,.15), transparent 50%);
+  animation:meshMove 8s ease-in-out infinite alternate;
+}
+@keyframes meshMove{0%{transform:scale(1) rotate(0)}100%{transform:scale(1.15) rotate(3deg)}}
+.band-item{text-align:center;padding:0 10px;position:relative;z-index:2}
+.band-item b{
+  display:block;font-size:44px;font-weight:900;line-height:1.2;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.band-item span{font-size:14px;opacity:.85}
+
+/* ===== CONSULTATION ===== */
+.consultation{background:linear-gradient(180deg,#fff,var(--bg))}
+.consult-wrap{
+  display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center;
+  background:var(--white);border-radius:28px;padding:48px;
+  box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden;
+}
+.consult-wrap::before{
+  content:'';position:absolute;top:-50%;left:-10%;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(212,175,55,.15),transparent 70%);
+  border-radius:50%;animation:floatBlob 10s ease-in-out infinite;
+}
+@keyframes floatBlob{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,30px)}}
+.consult-info{position:relative;z-index:2}
+.consult-info h3{font-size:27px;color:var(--navy);font-weight:900;margin-bottom:16px;line-height:1.5}
+.consult-info p{color:var(--muted);margin-bottom:28px}
+.consult-points{list-style:none;display:flex;flex-direction:column;gap:14px}
+.consult-points li{display:flex;align-items:flex-start;gap:11px;font-size:14.5px;color:var(--text)}
+.consult-points .check{
+  width:24px;height:24px;border-radius:8px;flex-shrink:0;
+  background:rgba(34,197,94,.14);color:#15803d;
+  display:grid;place-items:center;font-size:13px;font-weight:700;
+}
+form{display:flex;flex-direction:column;gap:16px;position:relative;z-index:2}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:13.5px;font-weight:600;color:var(--navy)}
+.field input,.field select,.field textarea{
+  font-family:inherit;font-size:14.5px;padding:14px 18px;
+  border:1.5px solid var(--border);border-radius:12px;background:var(--bg);
+  color:var(--text);transition:.3s;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--gold);background:#fff;
+  box-shadow:0 0 0 4px rgba(212,175,55,.14);transform:translateY(-2px);
+}
+.field textarea{resize:vertical;min-height:100px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:4px}
+.form-success{
+  display:none;text-align:center;padding:34px;background:rgba(34,197,94,.08);
+  border-radius:16px;color:#15803d;font-weight:600;border:1px solid rgba(34,197,94,.2);
+  animation:successPop .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes successPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+
+/* ===== FOOTER ===== */
+footer{background:var(--navy);color:#cbd5e1;padding:64px 0 30px;position:relative;overflow:hidden}
+footer::before{
+  content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;
+  background:radial-gradient(circle,rgba(212,175,55,.1),transparent 70%);border-radius:50%;
+}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;position:relative;z-index:2}
+.footer-brand .logo{color:#fff;margin-bottom:16px}
+.footer-brand p{font-size:14px;opacity:.75;max-width:300px}
+.footer-col h4{color:#fff;font-size:15px;margin-bottom:18px;font-weight:700}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:11px;font-size:14px}
+.footer-col a{opacity:.75;transition:.25s;position:relative;display:inline-block}
+.footer-col a:hover{opacity:1;color:var(--gold-light);transform:translateX(-4px)}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.12);padding-top:24px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  font-size:13px;opacity:.7;position:relative;z-index:2;
+}
+.demo-banner{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  background:var(--navy);color:#fff;padding:10px 22px;border-radius:100px;
+  font-size:13px;z-index:200;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:8px;border:1px solid rgba(212,175,55,.4);
+  backdrop-filter:blur(10px);
+}
+.demo-banner .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:992px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero-visual{max-width:440px;margin:0 auto}
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .stats-band{grid-template-columns:repeat(2,1fr);gap:28px}
+  .consult-wrap{grid-template-columns:1fr;padding:32px;gap:36px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  body{cursor:auto}
+  .nav-links{
+    position:fixed;top:76px;right:0;left:0;background:#fff;
+    flex-direction:column;gap:0;padding:12px 24px 20px;
+    border-bottom:1px solid var(--border);
+    transform:translateY(-120%);transition:.3s;box-shadow:var(--shadow);
+  }
+  .nav-links.open{transform:translateY(0)}
+  .nav-links li{padding:12px 0;border-bottom:1px solid var(--border)}
+  .nav-links li:last-child{border-bottom:none}
+  .menu-toggle{display:block}
+  .nav > .btn{display:none}
+  section{padding:64px 0}
+  .services-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .floating-card.one{top:-14px;left:-8px;font-size:12px;padding:10px 14px}
+  .floating-card.two{bottom:-14px;right:-8px;font-size:12px;padding:10px 14px}
+  .stats-band{padding:40px 20px}
+  .band-item b{font-size:32px}
+  .footer-grid{grid-template-columns:1fr;gap:30px}
+  .demo-banner{font-size:11.5px;padding:8px 16px;bottom:12px;white-space:nowrap}
+}
+@media(max-width:420px){
+  .hero-actions{flex-direction:column}
+  .hero-actions .btn{width:100%;justify-content:center}
+  .trust-row{gap:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div class="preloader" id="preloader">
+  <div class="preloader-inner">
+    <div class="preloader-logo">⚖</div>
+    <div class="preloader-text">دفتر وکالت</div>
+    <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+  </div>
+</div>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ===== HEADER ===== -->
+<header id="header">
+  <div class="container nav">
+    <a href="#" class="logo">
+      <span class="logo-mark">⚖</span>
+      <span>دفتر وکالت</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">خانه</a></li>
+      <li><a href="#services">خدمات</a></li>
+      <li><a href="#about">درباره وکیل</a></li>
+      <li><a href="#cases">سوابق</a></li>
+      <li><a href="#contact">تماس</a></li>
+    </ul>
+    <a href="#contact" class="btn btn-primary magnetic">درخواست مشاوره</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="منو">☰</button>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-particles" id="particles"></div>
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <span class="badge"><span class="badge-dot"></span> دموی اولیه — طراحی قالب سفارشی</span>
+      <h1>حل‌وفصل <span class="gradient-text">تخصصی</span> پرونده‌های <span class="typed" id="typed"></span></h1>
+      <p>با بیش از ۱۵ سال تجربه در دعاوی حقوقی و کیفری، در کنار شما هستم تا حقوقتان را با آرامش و اطمینان پیگیری کنید.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-gold magnetic">درخواست مشاوره آنلاین</a>
+        <a href="#services" class="btn btn-outline magnetic">مشاهده خدمات</a>
+      </div>
+      <div class="trust-row">
+        <div class="trust-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+          مشاوره محرمانه
+        </div>
+        <div class="trust-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          پروانه وکالت معتبر
+        </div>
+        <div class="trust-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          پاسخ‌گویی سریع
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual" id="heroVisual">
+      <div class="floating-card one">
+        <span class="float-icon gold">✓</span>
+        پرونده موفق
+      </div>
+      <div class="hero-card" id="heroCard">
+        <div class="hero-card-top">
+          <div class="avatar">و</div>
+          <div>
+            <h4>وکیل پایه یک دادگستری</h4>
+            <small>عضو کانون وکلای دادگستری</small>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><b data-count="15" data-suffix="+">۰</b><small>سال تجربه</small></div>
+          <div class="stat"><b data-count="800" data-suffix="+">۰</b><small>پرونده موفق</small></div>
+          <div class="stat"><b data-count="96" data-suffix="٪">۰</b><small>رضایت موکلان</small></div>
+          <div class="stat"><b>۲۴/۷</b><small>پاسخ‌گویی</small></div>
+        </div>
+      </div>
+      <div class="floating-card two">
+        <span class="float-icon green">⚡</span>
+        مشاوره آنلاین فعال
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SERVICES ===== -->
+<section id="services">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">خدمات ما</span>
+      <h2>حوزه‌های تخصصی وکیل</h2>
+      <p>در تمامی دعاوی حقوقی و کیفری، با دانش و تجربه در کنار شما هستیم.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal reveal-delay-1 tilt">
+        <div class="service-icon">⚖️</div>
+        <h3>دعاوی حقوقی</h3>
+        <p>پیگیری پرونده‌های ملکی، قراردادها، مطالبات و اختلافات حقوقی با رویکردی تخصصی.</p>
+        <a href="#contact" class="service-link">درخواست مشاوره ←</a>
+      </div>
+      <div class="service-card reveal reveal-delay-2 tilt">
+        <div class="service-icon">🛡️</div>
+        <h3>دعاوی کیفری</h3>
+        <p>دفاع از موکلان در پرونده‌های کیفری از مرحله تحقیقات تا صدور رأی قطعی.</p>
+        <a href="#contact" class="service-link">درخواست مشاوره ←</a>
+      </div>
+      <div class="service-card reveal reveal-delay-3 tilt">
+        <div class="service-icon">👨‍👩‍👧</div>
+        <h3>حقوق خانواده</h3>
+        <p>مشاوره و پیگیری پرونده‌های طلاق، مهریه، نفقه و حضانت با حساسیت و دقت.</p>
+        <a href="#contact" class="service-link">درخواست مشاوره ←</a>
+      </div>
+      <div class="service-card reveal reveal-delay-1 tilt">
+        <div class="service-icon">🏢</div>
+        <h3>حقوق شرکت‌ها</h3>
+        <p>مشاوره به شرکت‌ها در قراردادها، تأسیس و امور حقوقی روزمره.</p>
+        <a href="#contact" class="service-link">درخواست مشاوره ←</a>
+      </div>
+      <div class="service-card reveal reveal-delay-2 tilt">
+        <div class="service-icon">📜</div>
+        <h3>تنظیم قرارداد</h3>
+        <p>تدوین و بازبینی قراردادهای عمومی و تخصصی با پیش‌بینی ریسک‌های حقوقی.</p>
+        <a href="#contact" class="service-link">درخواست مشاوره ←</a>
+      </div>
+      <div class="service-card reveal reveal-delay-3 tilt">
+        <div class="service-icon">🏠</div>
+        <h3>دعاوی ملکی</h3>
+        <p>پیگیری پرونده‌های ملکی، تخلیه، خلع ید و اختلافات مالکانه.</p>
+        <a href="#contact" class="service-link">درخواست مشاوره ←</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS BAND ===== -->
+<section style="padding:0 0 90px">
+  <div class="container">
+    <div class="stats-band reveal">
+      <div class="band-item"><b data-count="15" data-suffix="+">۰</b><span>سال تجربه</span></div>
+      <div class="band-item"><b data-count="800" data-suffix="+">۰</b><span>پرونده موفق</span></div>
+      <div class="band-item"><b data-count="96" data-suffix="٪">۰</b><span>رضایت موکلان</span></div>
+      <div class="band-item"><b>۲۴/۷</b><span>پشتیبانی</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONSULTATION ===== -->
+<section class="consultation" id="contact">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">مشاوره آنلاین</span>
+      <h2>درخواست مشاوره آنلاین</h2>
+      <p>فرم زیر را تکمیل کنید تا در کوتاه‌ترین زمان با شما تماس بگیریم.</p>
+    </div>
+
+    <div class="consult-wrap reveal">
+      <div class="consult-info">
+        <h3>در سریع‌ترین زمان، مشاوره بگیرید</h3>
+        <p>با تکمیل فرم، درخواست شما مستقیماً به دست ما می‌رسد و کارشناسان دفتر در اسرع وقت با شما تماس می‌گیرند.</p>
+        <ul class="consult-points">
+          <li><span class="check">✓</span> پاسخ‌گویی در کمتر از ۲۴ ساعت کاری</li>
+          <li><span class="check">✓</span> مشاوره اولیه رایگان</li>
+          <li><span class="check">✓</span> تضمین محرمانگی اطلاعات</li>
+          <li><span class="check">✓</span> امکان مشاوره حضوری، تلفنی و تصویری</li>
+        </ul>
+      </div>
+
+      <div>
+        <form id="consultForm">
+          <div class="form-row">
+            <div class="field">
+              <label>نام و نام خانوادگی</label>
+              <input type="text" placeholder="مثلاً: علی رضایی" required>
+            </div>
+            <div class="field">
+              <label>شماره تماس</label>
+              <input type="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" required>
+            </div>
+          </div>
+          <div class="field">
+            <label>نوع مشاوره</label>
+            <select required>
+              <option value="">انتخاب کنید</option>
+              <option>مشاوره حضوری</option>
+              <option>مشاوره تلفنی</option>
+              <option>مشاوره تصویری</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>موضوع پرونده</label>
+            <textarea placeholder="توضیح مختصری از موضوع خود بنویسید..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-gold magnetic" style="justify-content:center">ارسال درخواست مشاوره</button>
+          <p class="form-note">اطلاعات شما نزد ما محفوظ است و فقط برای پاسخ‌گویی استفاده می‌شود.</p>
+        </form>
+        <div class="form-success" id="formSuccess">✓ درخواست شما با موفقیت ثبت شد. به‌زودی با شما تماس می‌گیریم.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo">
+          <span class="logo-mark">⚖</span>
+          <span>دفتر وکالت</span>
+        </a>
+        <p>طراحی قالب سفارشی وردپرس برای دفتر وکالت — دموی اولیه UI</p>
+      </div>
+      <div class="footer-col">
+        <h4>لینک‌های سریع</h4>
+        <ul>
+          <li><a href="#home">خانه</a></li>
+          <li><a href="#services">خدمات</a></li>
+          <li><a href="#about">درباره وکیل</a></li>
+          <li><a href="#contact">تماس</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>خدمات</h4>
+        <ul>
+          <li><a href="#">دعاوی حقوقی</a></li>
+          <li><a href="#">دعاوی کیفری</a></li>
+          <li><a href="#">حقوق خانواده</a></li>
+          <li><a href="#">حقوق شرکت‌ها</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>تماس</h4>
+        <ul>
+          <li><a href="tel:02100000000">۰۲۱-۰۰۰۰۰۰۰۰</a></li>
+          <li><a href="mailto:info@example.com">info@example.com</a></li>
+          <li>تهران، خیابان ...</li>
+          <li>شنبه تا چهارشنبه ۹ تا ۱۸</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© ۱۴۰۴ دفتر وکالت — تمام حقوق محفوظ است.</span>
+      <span>دموی اولیه — طراحی قالب سفارشی وردپرس</span>
+    </div>
+  </div>
+</footer>
+
+<div class="demo-banner"><span class="dot"></span> دموی اولیه UI — طراحی قالب سفارشی</div>
+
+<script>
+/* ===== PRELOADER ===== */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hidden');
+  }, 1400);
+});
+
+/* ===== CUSTOM CURSOR ===== */
+const cursorDot = document.getElementById('cursorDot');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursorDot.style.left = mouseX + 'px';
+  cursorDot.style.top = mouseY + 'px';
+});
+
+function animateRing(){
+  ringX += (mouseX - ringX) * 0.15;
+  ringY += (mouseY - ringY) * 0.15;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .service-card, .stat, input, select, textarea').forEach(el => {
+  el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
+});
+
+/* ===== SCROLL PROGRESS ===== */
+const scrollProgress = document.getElementById('scrollProgress');
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (scrollTop / docHeight) * 100;
+  scrollProgress.style.width = progress + '%';
+  header.classList.toggle('scrolled', scrollTop > 20);
+});
+
+/* ===== SCROLL REVEAL ===== */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ===== COUNTER ANIMATION ===== */
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1800;
+      const startTime = performance.now();
+      const startVal = 0;
+      const toPersian = n => n.toLocaleString('fa-IR');
+
+      function update(now){
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(startVal + (target - startVal) * eased);
+        el.textContent = toPersian(current) + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+
+/* ===== TYPING EFFECT ===== */
+const typedEl = document.getElementById('typed');
+const words = ['حقوقی', 'کیفری', 'خانواده', 'ملکی'];
+let wordIndex = 0, charIndex = 0, isDeleting = false;
+
+function typeEffect(){
+  const currentWord = words[wordIndex];
+  if (!isDeleting) {
+    typedEl.textContent = currentWord.substring(0, charIndex + 1);
+    charIndex++;
+    if (charIndex === currentWord.length) {
+      isDeleting = true;
+      setTimeout(typeEffect, 1800);
+      return;
+    }
+    setTimeout(typeEffect, 120);
+  } else {
+    typedEl.textContent = currentWord.substring(0, charIndex - 1);
+    charIndex--;
+    if (charIndex === 0) {
+      isDeleting = false;
+      wordIndex = (wordIndex + 1) % words.length;
+      setTimeout(typeEffect, 300);
+      return;
+    }
+    setTimeout(typeEffect, 60);
+  }
+}
+setTimeout(typeEffect, 2000);
+
+/* ===== HERO PARTICLES ===== */
+const particlesContainer = document.getElementById('particles');
+const particleCount = 20;
+for (let i = 0; i < particleCount; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 8 + 3;
+  p.style.width = size + 'px';
+  p.style.height = size + 'px';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.bottom = '-20px';
+  p.style.animationDuration = (Math.random() * 15 + 12) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  particlesContainer.appendChild(p);
+}
+
+/* ===== PARALLAX HERO ===== */
+const heroCard = document.getElementById('heroCard');
+const heroVisual = document.getElementById('heroVisual');
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY < 800) {
+    const y = window.scrollY;
+    if (heroCard) heroCard.style.transform = `translateY(${y * -0.08}px)`;
+    if (heroVisual) heroVisual.style.transform = `translateY(${y * -0.04}px)`;
+  }
+});
+
+/* ===== TILT CARDS + MOUSE GLOW ===== */
+document.querySelectorAll('.tilt').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = (y - centerY) / 18;
+    const rotateY = (centerX - x) / 18;
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+    card.style.setProperty('--mx', x + 'px');
+    card.style.setProperty('--my', y + 'px');
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+
+/* ===== MAGNETIC BUTTONS ===== */
+document.querySelectorAll('.magnetic').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const rect = btn.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+  });
+});
+
+/* ===== MOBILE MENU ===== */
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+/* ===== FORM ===== */
+const form = document.getElementById('consultForm');
+const success = document.getElementById('formSuccess');
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  form.style.display = 'none';
+  success.style.display = 'block';
+  success.scrollIntoView({behavior:'smooth', block:'center'});
+});
+</script>
+</body>
+</html>
